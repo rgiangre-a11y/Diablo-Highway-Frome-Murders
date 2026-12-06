@@ -91,6 +91,17 @@ svg text{font:13px 'Public Sans',Arial,sans-serif;paint-order:stroke;stroke:var(
 .key table{border-collapse:collapse;width:100%;font-size:13px}
 .key td,.key th{border-bottom:1px solid var(--line);padding:4px;text-align:left;vertical-align:top}
 .scroll{overflow-x:auto}
+.ask{margin:4px 0 12px}
+.ask label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.askrow{display:flex;flex-wrap:wrap;gap:8px}
+#qin{flex:1 1 240px;min-height:44px}
+.fb{font-size:14px;color:var(--amberInk);font-weight:600;min-height:1.3em;margin:6px 0 0}
+.wh{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;font-size:13px}
+.wh span{border:1px solid var(--line);border-radius:14px;padding:3px 10px;color:var(--muted)}
+.wh span.on{background:var(--navy);border-color:var(--navy);color:#F6F4EE;font-weight:700}
+.wh span.cl{border-style:dashed}
+.tytag{font-family:'Public Sans',Arial,sans-serif;font-size:12px;font-weight:700;color:var(--amberInk);margin-left:6px;white-space:nowrap}
+.key summary{cursor:pointer}
 .doclist{display:flex;flex-direction:column;gap:6px}
 .dbtn{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
 .dbtn small{display:block;font-weight:400;color:var(--muted);font-size:13px}
@@ -116,7 +127,7 @@ svg text{font:13px 'Public Sans',Arial,sans-serif;paint-order:stroke;stroke:var(
 <body>
 <header class="band">
 <div class="top">
-<div><h1>Frome Case Interviews</h1><p class="sub">West Texas, 1938 · A Diablo Highway interview simulation · Follow the leads, judge every source</p></div>
+<div><h1>Frome Case Interviews</h1><p class="sub">West Texas, 1938 · A Diablo Highway interview simulation · Ask your own questions, follow the leads, judge every source</p></div>
 <div class="ctrl">
 <label for="team">Team name<input id="team" placeholder="Team name" autocomplete="off"></label>
 <label for="code">Phase code from your instructor<input id="code" placeholder="Enter code" autocomplete="off"></label>
@@ -291,9 +302,35 @@ const P=[
 ["Do you have friends in Texas?","I have friends everywhere. I don’t give their names to police. Romano Trotsky? A man who sells anything.",["c42"]],
 ["Did you telephone the Hotel Cortez asking for Mrs. Frome?","Not me. Perhaps I asked a friend to call.",["c48"],4,"c25"]]}
 ];
+/* Keyword matching: per person, one entry per scripted question, in order: [W/H type, keyword stems, hint topic] */
+const K={
+hollis:[["what",["find","found","discover","packard","reach","arriv","happen","notice","condition","look"],"the car"],["what",["valu","watch","ring","jewel","money","steal","stole","taken","take","took","missing","rob"],"valuables"],["what",["luggage","suitcase","bag","trunk","cloth","purse","search","belong"],"the luggage"],["who",["anyone","anybody","person","people","someone","rider","horse","man","men","nearby","around","see","saw","else","witness"],"people nearby"],["what",["mark","track","tire","tyre","print","ground","footprint","shoe","dirt","prints"],"marks on the ground"]],
+cates:[["who",["own","register","belong","whose","frome"],"the car’s owner"],["where",["before","repair","tag","receipt","garage","came","from","shop","trip","travel","where","coming","history"],"where the car had been"],["what",["letter","paper","document","inside","note","else"],"other items in the car"],["what",["bodies","body","scene","site","evidence","cartridge","bullet","sash","cigarette","horseshoe","found"],"the body site"],["who",["think","suspect","killer","guilty","theory","opinion","responsible"],"his theory"]],
+danner:[["how",["long","days","shop","repair","stay","hotel","parts","wait","fix","broke","engine"],"the repair"],["who",["anyone","else","ask","asked","visit","doctor","inquir","someone","man","ford","came"],"other visitors"],["where",["going","route","road","head","destination","plan","travel","way","highway","drive"],"their route"],["when",["leave","left","depart","time","morning","go","went","pick"],"when they left"]],
+milam:[["what",["see","saw","route","road","highway","packard","chase","car","notice","wednesday"],"the highway"],["who",["driv","face","recogni","inside","behind","other"],"the drivers"],["how",["find","found","bodies","body","search","discover","stumble"],"finding the bodies"],["why",["sooner","late","wait","forward","report","police","law","come","tell"],"coming forward"],["where",["rest","day","delivery","deliver","work","pecos","alibi","job","else","afternoon","later","after"],"his day"],["what",["dispatch","ticket","check","record","show","proof"],"his delivery records"]],
+pruitt:[["who",["unusual","anyone","see","saw","stranger","rider","people","wednesday","past","gate"],"who rode by"],["what",["know","garcia","flores","sash","gang","reputation","rustl","those","them"],"the riders’ reputation"],["what",["car","cars","vehicle","automobile","traffic","dust","truck"],"cars on the road"]],
+garcia:[["where",["afternoon","wednesday","doing","cattle","alibi","day","ran","run"],"where he was"],["when",["time","noon","hour","clock","sun"],"the time"],["what",["sash","red","yours","belong","lost","scene"],"the sash"],["when",["different","times","flores","contradict","wrong","lie","lying","sundown","pruitt","match"],"the conflicting times"]],
+flores:[["when",["time","ride","rode","past","highway","sundown","dark"],"the time"],["what",["car","silver","packard","see","saw","vehicle","men","sedan","road","notice"],"what he saw on the road"],["why",["hurt","kill","women","murder","harm","shoot","shot"],"whether he hurt them"],["who",["describe","suit","look","glasses","face","city","man","bag","tall"],"the man in the suit"]],
+clerk:[["who",["visitor","visit","come","came","doctor","guest","room","see"],"visitors"],["who",["call","phone","telephon","message","woman","rang"],"phone calls"],["what",["ask","want","request","need","help","fortune","directions"],"Mrs. Frome’s requests"],["when",["leaving","leave","checkout","check","departure","time","depart"],"their checkout"]],
+bartender:[["who",["women","ladies","lady","american","club","with","sat","trotsky","talk","night"],"the women at the club"],["how",["money","cash","pay","paid","owe","tab","debt","broke","rich"],"Trotsky’s money"],["who",["ebell","doctor","connection","work","friend","argue","fight","partner"],"Trotsky and the doctor"]],
+weston:[["what",["work","job","atlas","powder","company","business","military","explosive","army","contract"],"his work"],["who",["hurt","enemy","enemies","anyone","harm","threat","woman","adelona","blackmail","affair","someone"],"enemies"],["how",["home","marriage","wife","married","hazel","family","relationship","separat","apart"],"home life"]],
+gillespie:[["when",["visit","came","come","day","date","reading","cards","fortune","told"],"the visit"],["what",["wear","wore","cloth","dress","suit","outfit","hat","look"],"what Hazel wore"],["who",["alone","anyone","someone","man","outside","car","waiting","wait","brought","came","come","accompan","together"],"who came with her"],["how",["know","knew","predict","before","saw","possible","publish"],"how she knew"]],
+ebell:[["what",["treat","nancy","patient","fever","sick","ill","medical","examin"],"the patient"],["where",["march","30","wednesday","day","alibi","doing","afternoon","patients"],"his day"],["what",["car","drive","vehicle","auto","ford","sedan","own"],"his car"],["why",["mechanic","garage","ready","repair","twice","packard","check"],"the garage visits"],["who",["city","suit","witness","sedan","parked","seen","flores","road"],"the parked sedan"]],
+trotsky:[["why",["evening","night","club","flirt","women","ladies","fromes","talk","sat"],"the night at the club"],["where",["march","30","wednesday","day","alibi","doing","whereabouts"],"his day"],["who",["ebell","doctor","connection","know","work","relationship","partner"],"the doctor"],["how",["cash","money","tab","pay","paid","afford","get","rich","win","won"],"his money"]],
+adelona:[["where",["late","march","week","alibi","were","sing","work","angeles","telegram"],"where she was"],["who",["friend","texas","know","associat","trotsky","people","work"],"her friends"],["who",["telephon","phone","call","hotel","cortez","rang"],"the hotel calls"]]
+};
+const MISS={hollis:"I couldn’t tell you that. I only know what I saw at the car.",cates:"That’s not something I can speak to.",danner:"Can’t help you there. I know cars and the folks who ask about them.",milam:"I don’t know nothing about that, sir.",pruitt:"I wouldn’t know. Ask me something I saw with my own eyes.",garcia:"I don’t know what you’re talking about.",flores:"I don’t know. I swear I don’t know.",clerk:"Oh, I wouldn’t know about that, dear.",bartender:"I don’t hear everything, amigo.",weston:"I don’t see what that has to do with anything.",gillespie:"The cards are silent on that.",ebell:"I cannot help you with that question.",trotsky:"Who can say? Ask me something more interesting.",adelona:"That’s none of your business."};
+const WH=["who","what","when","where","why","how"];
+const STOP=new Set(["the","a","an","you","your","did","do","does","was","were","is","are","of","to","in","on","at","and","or","that","this","it","me","we","i","he","she","they","them","about","for","with","any","have","has","had","be","been","there","then","tell","can","could","would","please"]);
+function qType(t){const w=t.toLowerCase().match(/[a-z’']+/g)||[];if(/\bhow (long|much|many)\b/i.test(t))return "how";const f=w.find(x=>WH.includes(x));if(f)return f;if(w.includes("which"))return "what";return null}
+function isClosed(t){return /^(did|do|does|is|was|were|are|can|could|would|will|have|has|had|should)\b/i.test(t.trim())}
+function match(p,text){const toks=(text.toLowerCase().match(/[a-z0-9’']+/g)||[]).filter(x=>!STOP.has(x)&&!WH.includes(x));const ty=qType(text);let best=null;
+ p.q.forEach((q,i)=>{if(!qOpen(q))return;const k=K[p.id][i];let hits=0;k[1].forEach(kw=>{if(toks.some(t=>t===kw||(kw.length>=3&&t.startsWith(kw))||(t.length>=4&&kw.startsWith(t))))hits++});if(!hits)return;
+  const sc=hits*2+(ty===k[0]?1:0)+(S.asked[qid(p,i)]?0:.5);if(!best||sc>best.sc)best={i,sc}});return best}
 const PLACES=[["elpaso","El Paso",.04,.42,"El Paso"],["juarez","Juárez",.08,.76,"Juárez"],["vanhorn","Van Horn",.4,.42,"Van Horn"],["body","Body site (kit Scene 2)",.55,.76,"Bodies"],["road","Chase sighting",.62,.16,"Chase"],["car","Packard found",.78,.42,"Car"],["ranch","Pruitt ranch",.72,.76,"Ranch"],["pecos","Pecos",.96,.42,"Pecos"]];
 const KEY="frome-sim-v1";
-let S={team:"",phase:1,clues:{},asked:{},notes:{},sel:"hollis",tab:"C",doc:null,looked:{},opened:{}};
+const TT=false;
+let S={team:"",phase:1,clues:{},asked:{},notes:{},sel:"hollis",tab:"C",doc:null,looked:{},opened:{},log:{},fb:"",hints:0};
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S=Object.assign(S,d)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -313,7 +350,7 @@ function renderPeople(){
  let h="";[1,2,3].forEach(ph=>{h+=`<p class="grp">${PH[ph].split(" · ")[1]}</p>`;P.filter(p=>p.ph===ph).forEach(p=>{const o=open(p);const fresh=o&&p.q.some((q,i)=>qOpen(q)&&!S.asked[qid(p,i)]);
  h+=`<button class="who ${S.sel===p.id?"sel":""}" data-p="${p.id}" ${o?"":"disabled"}><svg class="dot" width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="${o?p.col:"#9aa3b2"}"/><circle cx="19" cy="15" r="6.5" fill="#F6F4EE"/><path d="M7 33c2-7 7-10 12-10s10 3 12 10" fill="#F6F4EE"/></svg><span><b>${p.n}${fresh&&o?`<em class="nw">new</em>`:""}</b><small>${o?p.r:(p.ph>S.phase?"Opens in Phase "+p.ph:"Locked: find a lead")}</small></span></button>`})});
  $("plist").innerHTML=h;
- document.querySelectorAll(".who[data-p]").forEach(b=>b.onclick=()=>{S.sel=b.dataset.p;S.doc=null;save();renderPeople();renderSheet();renderCases()});
+ document.querySelectorAll(".who[data-p]").forEach(b=>b.onclick=()=>{S.sel=b.dataset.p;S.doc=null;S.fb="";save();renderPeople();renderSheet();renderCases()});
 }
 
 function renderDoc(d){
@@ -328,14 +365,25 @@ function renderSheet(){
  if(S.doc){const d=D.find(x=>x.id===S.doc);if(d&&dOpen(d)){renderDoc(d);return}S.doc=null}
  const p=P.find(x=>x.id===S.sel);
  if(!p||!open(p)){$("sheet").innerHTML=`<p class="empty">Choose someone to interview from the list.</p>`;return}
- const qs=p.q.map((q,i)=>[q,i]).filter(([q])=>qOpen(q));
- const asked=qs.filter(([q,i])=>S.asked[qid(p,i)]);
+ const log=(S.log[p.id]||[]).slice().reverse(),t=tally(),first=p.n.replace(/^(Cpl\.|Deputy|Dr\.)\s/,"").split(" ")[0];
+ const label=e=>(e.ty?e.ty.toUpperCase():"no W/H")+(e.cl?" · closed":"");
  $("sheet").innerHTML=`<div class="idrow"><svg width="64" height="64" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="${p.col}"/><circle cx="19" cy="15" r="6.5" fill="#F6F4EE"/><path d="M7 33c2-7 7-10 12-10s10 3 12 10" fill="#F6F4EE"/></svg><div><h3>${p.n}</h3><p>${p.r}</p></div></div>
  <p class="intro">${p.intro}</p>
- <div class="qs">${qs.map(([q,i])=>`<button class="q ${S.asked[qid(p,i)]?"done":""} ${q[4]&&!S.asked[qid(p,i)]?"new":""}" data-i="${i}">${q[4]&&!S.asked[qid(p,i)]?"New lead: ":""}${q[0]}</button>`).join("")}</div>
- <div class="tr">${asked.length?asked.map(([q,i])=>`<p class="qq">Q. ${q[0]}</p><p>A. ${q[1]}</p>${q[2].map(c=>`<span class="got">Clue ${c.slice(1)} added</span>`).join(" ")}`).join(""):`<p class="empty">Transcript is empty. Pick a question to begin. Think about what you need to know before you ask.</p>`}</div>`;
- document.querySelectorAll(".q").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,q=p.q[i];S.asked[qid(p,i)]=Date.now();q[2].forEach(c=>{if(!S.clues[c])S.clues[c]={why:"",how:"",pins:[]}});save();renderAll()});
+ <form id="ask" class="ask"><label for="qin">Ask ${first} your own question</label><div class="askrow"><input id="qin" placeholder="Start with who, what, when, where, why or how…" autocomplete="off" maxlength="200"><button class="btn" type="submit">Ask</button><button type="button" class="ghost" id="hint">Hint</button></div><p class="fb" id="fb">${esc(S.fb||"")}</p></form>
+ <div class="wh" aria-label="Your team’s questions so far">${WH.map(w=>`<span class="${t[w]?"on":""}">${w[0].toUpperCase()+w.slice(1)} ${t[w]}</span>`).join("")}<span class="cl">Closed ${t.closed}</span></div>
+ <div class="tr">${log.length?log.map(e=>`<p class="qq">Q. ${esc(e.q)} <span class="tytag">${label(e)}</span></p><p>A. ${e.i>=0?p.q[e.i][1]:MISS[p.id]}</p>${e.i>=0?p.q[e.i][2].map(c=>`<span class="got">Clue ${c.slice(1)} added</span>`).join(" "):""}`).join(""):`<p class="empty">No questions yet. Plan first: what do you need to know from ${first}? Who, what, when, where, why, how?</p>`}</div>
+ ${TT&&S.teacher?`<details class="key"><summary><b>Teacher: what ${first} can answer</b></summary><ol style="margin:6px 0 0;padding-left:20px">${p.q.map((q,i)=>`<li>${qOpen(q)?"":"(not open yet) "}<b>${K[p.id][i][0].toUpperCase()}</b> · ${q[0]}</li>`).join("")}</ol></details>`:""}`;
+ const fb=$("fb"),qin=$("qin");
+ $("ask").onsubmit=e=>{e.preventDefault();const text=qin.value.trim();if(text.length<3)return;
+  const m=match(p,text),ent={q:text,ty:qType(text),cl:isClosed(text),i:m?m.i:-1,t:Date.now()};
+  if(m){S.asked[qid(p,m.i)]=Date.now();addClues(p.q[m.i][2])}
+  let msg=ent.cl?"That’s a closed (yes/no) question. Open it up with who, what, when, where, why or how to get more.":!ent.ty?"Tip: start with who, what, when, where, why or how.":"";
+  if(!m)msg=(msg?msg+" ":"")+"No useful answer. Try different words, or a different W or H.";
+  (S.log[p.id]=S.log[p.id]||[]).push(ent);S.fb=msg;save();renderAll();const q2=$("qin");if(q2)q2.focus()};
+ $("hint").onclick=()=>{const i=p.q.findIndex((q,i)=>qOpen(q)&&!S.asked[qid(p,i)]);S.hints=(S.hints||0)+1;
+  S.fb=i<0?`You’ve covered what ${first} knows right now. Try someone else, or check the Documents.`:`Hint: try a ${K[p.id][i][0].toUpperCase()} question about ${K[p.id][i][2]}.`;save();fb.textContent=S.fb};
 }
+function tally(){const t={who:0,what:0,when:0,where:0,why:0,how:0,closed:0,miss:0,total:0};Object.values(S.log).flat().forEach(e=>{t.total++;if(e.ty)t[e.ty]++;if(e.cl)t.closed++;if(e.i<0)t.miss++});return t}
 
 function renderCases(){
  $("nC").textContent=Object.keys(S.clues).length;$("nD").textContent=D.filter(dOpen).length;
@@ -389,9 +437,11 @@ $("tabD").onclick=()=>{S.tab="D";save();renderCases()};
 $("copy").onclick=async()=>{const ord=id=>(id[0]==="d"?100:0)+ +id.slice(1);const ids=Object.keys(S.clues).sort((a,b)=>ord(a)-ord(b));
  let t=`FROME CASE FILE · Team: ${S.team||"(no name)"} · Phase ${S.phase}\n\nCLUES\n`;
  ids.forEach(id=>{const u=S.clues[id];t+=`\nClue ${id[0]==="d"?id:id.slice(1)} (${C[id][0]}, from ${nm(byClue[id])}): ${C[id][1]}\n  Pinned to: ${u.pins.map(s=>SUS.find(x=>x[0]===s)[1]).join(", ")||"none"}\n  Why believe: ${u.why||"-"}\n  How they know: ${u.how||"-"}\n`});
+ const tl=tally();t+=`\nQUESTIONING SKILLS\nQuestions asked: ${tl.total} · Who ${tl.who} · What ${tl.what} · When ${tl.when} · Where ${tl.where} · Why ${tl.why} · How ${tl.how} · Closed ${tl.closed} · No answer ${tl.miss} · Hints used ${S.hints||0}\n`;
+ P.forEach(p=>{const L=S.log[p.id]||[];if(!L.length)return;t+=`\nInterview: ${p.n}\n`;L.forEach(e=>{t+=`  Q (${e.ty||"no W/H"}${e.cl?", closed":""}): ${e.q}\n  A: ${e.i>=0?p.q[e.i][1]:MISS[p.id]}\n`})});
  t+=`\nSUSPECT BOARD\n`;SUS.forEach(([s,n])=>{t+=`\n${n} (${ids.filter(id=>S.clues[id].pins.includes(s)).length} clues): ${S.notes[s]||"-"}\n`});
  try{await navigator.clipboard.writeText(t);$("msg2").textContent="Case file copied. Paste it into your Google Classroom assignment."}catch(e){$("msg2").textContent="Copy didn’t work in this browser. Select the text in your case file and copy it by hand."}};
-$("reset").onclick=()=>{const b=$("reset");if(b.dataset.arm){S={team:S.team,phase:S.phase,teacher:S.teacher,clues:{},asked:{},notes:{},sel:"hollis",tab:"C",doc:null,looked:{},opened:{}};save();renderAll();b.textContent="Start over";delete b.dataset.arm;$("msg2").textContent="Cleared. Phase access kept."}else{b.dataset.arm=1;b.textContent="Tap again to erase all notes";setTimeout(()=>{b.textContent="Start over";delete b.dataset.arm},4000)}};
+$("reset").onclick=()=>{const b=$("reset");if(b.dataset.arm){S={team:S.team,phase:S.phase,teacher:S.teacher,clues:{},asked:{},notes:{},sel:"hollis",tab:"C",doc:null,looked:{},opened:{},log:{},fb:"",hints:0};save();renderAll();b.textContent="Start over";delete b.dataset.arm;$("msg2").textContent="Cleared. Phase access kept."}else{b.dataset.arm=1;b.textContent="Tap again to erase all notes";setTimeout(()=>{b.textContent="Start over";delete b.dataset.arm},4000)}};
 renderAll();
 }
 </script>
