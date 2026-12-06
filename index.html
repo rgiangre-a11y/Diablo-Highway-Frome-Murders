@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frome Case Interviews</title>
+<meta name="description" content="A 1938 Frome murders interview simulation for the Diablo Highway kit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Public+Sans:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (classroom investigation tool)
+   IDEA a 1938 sheriff's interview room: typed transcripts, a case folder of clue cards, a route map of Highway 80
+   PICTURE the live Highway 80 route band whose places light up as teams uncover clues, above the working interview room
+   COLOUR course palette: cream ground, navy ink and panels, amber for what matters
+   TYPE Oswald display + Public Sans text + Courier Prime for transcripts
+   LAYOUT laptop: route band, then people | transcript | case file; phone: route, people strip, transcript, case file */
+:root{color-scheme:light dark;--bg:light-dark(#F6F4EE,#10182b);--ink:light-dark(#1f2838,#e6e9f0);--muted:light-dark(#5a6478,#9aa8c2);--navy:light-dark(#14213D,#0b1428);--panel:light-dark(#ffffff,#18233d);--line:light-dark(#d9d3c4,#2c3a5c);--amber:#E0A526;--amberInk:light-dark(#8A4F00,#E0A526);--paper:light-dark(#fffdf8,#1c2844)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Public Sans',Arial,sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--navy);color:#F6F4EE;padding-block:22px 18px;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;max-width:1400px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,46px)/1.05 Oswald,'Arial Narrow',sans-serif;letter-spacing:-.01em;margin:0}
+.sub{color:#c9d3e3;margin:6px 0 0;font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:#c9d3e3;gap:4px}
+input,textarea{font:16px 'Public Sans',Arial,sans-serif;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--panel);color:var(--ink)}
+header input{border-color:#3a4a6e;background:#0f1a33;color:#F6F4EE;width:12em}
+button{font:600 15px 'Public Sans',Arial,sans-serif;border-radius:6px;border:1px solid transparent;padding:9px 14px;cursor:pointer;min-height:42px}
+.btn{background:var(--amber);color:#14213D}
+.btn:hover{filter:brightness(1.07)}
+.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;max-width:1400px;margin-inline:auto}
+.ph{font-size:13px;padding:5px 12px;border-radius:20px;border:1px solid #3a4a6e;color:#9aa8c2}
+.ph.on{background:var(--amber);border-color:var(--amber);color:#14213D;font-weight:700}
+.msg{font-size:13px;color:#E0A526;min-height:1.2em;margin:4px 0 0}
+.route{background:var(--paper);border-bottom:1px solid var(--line);padding-block:14px}
+.route .wrap{max-width:1400px;margin:0 auto}
+.fig{position:relative;height:180px}
+.cap{font-size:13px;color:var(--muted);margin:2px 0 0;text-align:right}
+.nw{font-style:normal;font-size:12px;font-weight:700;color:var(--amberInk);margin-left:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px 'Public Sans',Arial,sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.room{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:20px;max-width:1400px;margin:0 auto;padding-block:20px 40px}
+.col h2{font:600 22px/1.1 Oswald,'Arial Narrow',sans-serif;margin:0 0 10px}
+.people{display:flex;flex-direction:column;gap:14px}
+.grp{font-size:13px;font-weight:700;color:var(--amberInk);margin:6px 0 2px}
+.who{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);padding:8px 10px;color:var(--ink);font-weight:400}
+.who b{display:block;font-size:15px}
+.who small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.who.sel{border-color:var(--amber);box-shadow:inset 4px 0 0 var(--amber)}
+.who[disabled]{opacity:.5;cursor:not-allowed}
+.who .dot{flex:none}
+.plist{display:flex;flex-direction:column;gap:6px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:22px clamp(16px,3vw,32px);min-height:520px}
+.idrow{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:14px}
+.idrow h3{font:600 28px/1.1 Oswald,'Arial Narrow',sans-serif;margin:0}
+.idrow p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.intro{font-style:italic;color:var(--muted);margin:0 0 14px}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.q{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:600;text-align:left;font-size:14px}
+.q:hover{border-color:var(--amber)}
+.q.done{opacity:.55}
+.q.new{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+.tr{font-family:'Courier Prime','Courier New',monospace;font-size:16px;line-height:1.5}
+.tr p{margin:0 0 4px}
+.tr .qq{font-weight:700;margin-top:12px}
+.got{display:inline-block;font-family:'Public Sans',Arial,sans-serif;font-size:13px;font-weight:700;background:var(--amber);color:#14213D;padding:2px 8px;border-radius:12px;margin:4px 0 6px}
+.empty{color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{background:transparent;border:1px solid var(--line);color:var(--ink);flex:1}
+.tab.on{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.clue{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:4px;padding:10px 12px;margin-bottom:10px}
+.clue .meta{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.tag{font-weight:700;color:var(--amberInk)}
+.clue p{margin:4px 0 8px;font-size:15px}
+.clue details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--amberInk)}
+.clue textarea{width:100%;font-size:15px;margin-top:4px;min-height:44px}
+.clue .lab{font-size:13px;margin-top:6px;display:block}
+.pins{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pin{font-size:12px;font-weight:600;padding:4px 8px;min-height:30px;border-radius:14px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.pin.on{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.board .row{display:grid;grid-template-columns:minmax(0,1fr) 2.5em;gap:8px;align-items:center;margin:10px 0 4px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;grid-column:1/-1}
+.bar i{display:block;height:100%;background:var(--amber)}
+.board textarea{width:100%;font-size:15px;min-height:52px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:13px;color:var(--muted);max-width:1400px;margin:0 auto;padding-bottom:28px}
+.key{background:var(--panel);border:1px dashed var(--amber);padding:12px;border-radius:6px;font-size:14px;margin-top:12px}
+.key table{border-collapse:collapse;width:100%;font-size:13px}
+.key td,.key th{border-bottom:1px solid var(--line);padding:4px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.doclist{display:flex;flex-direction:column;gap:6px}
+.dbtn{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
+.dbtn small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.dbtn.sel{border-color:var(--amber);box-shadow:inset 4px 0 0 var(--amber)}
+.dbtn[disabled]{opacity:.5;cursor:not-allowed}
+.doc{font-family:'Courier Prime','Courier New',monospace;font-size:16px;line-height:1.6;background:light-dark(#f8f0d8,#262c3d);color:var(--ink);border:1px solid var(--line);padding:22px clamp(16px,3vw,28px);margin:6px 0 16px;overflow-wrap:anywhere}
+.doc.telegram{background:light-dark(#f3e1a0,#3b3522);text-transform:uppercase;letter-spacing:.02em}
+.doc.news{font-family:Georgia,'Times New Roman',serif;background:light-dark(#f1ede4,#24293a)}
+.doc.news h4{font:600 26px/1.1 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;margin:4px 0 10px}
+.doc .hd{font-weight:700;border-bottom:1px solid currentColor;padding-bottom:6px;margin-bottom:8px;text-align:center}
+.doc .pencil{font-family:Georgia,serif;font-style:italic;color:light-dark(#5a4a32,#d9c9a8);display:block;margin-top:10px;transform:rotate(-1.5deg)}
+.doc .ink2{color:light-dark(#2b4ea2,#8fb0ff)}
+.doc table{border-collapse:collapse;width:100%;font-size:15px}
+.doc td{border-bottom:1px dotted currentColor;padding:3px 10px 3px 0;vertical-align:top;overflow-wrap:normal}
+.doc td:first-child,.doc td:last-child:not(:only-child){white-space:nowrap}
+.look{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.found{font-size:15px;background:var(--panel);border-left:4px solid var(--amber);padding:8px 10px;margin:0}
+@media(max-width:1100px){.room{grid-template-columns:minmax(0,1fr) 340px}.people{grid-column:1/-1}.plist{flex-direction:row;overflow-x:auto;padding-bottom:6px}.who{min-width:220px}.grp{display:none}}
+@media(max-width:760px){.room{grid-template-columns:minmax(0,1fr)}.sheet{min-height:0}.fig{height:160px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="top">
+<div><h1>Frome Case Interviews</h1><p class="sub">West Texas, 1938 · A Diablo Highway interview simulation · Follow the leads, judge every source</p></div>
+<div class="ctrl">
+<label for="team">Team name<input id="team" placeholder="Team name" autocomplete="off"></label>
+<label for="code">Phase code from your instructor<input id="code" placeholder="Enter code" autocomplete="off"></label>
+<button class="btn" id="unlock">Unlock</button>
+</div>
+</div>
+<div class="phases" id="phases"></div>
+<p class="msg" id="msg" style="max-width:1400px;margin:4px auto 0"></p>
+</header>
+
+<section class="route band" aria-label="Highway 80 route map"><div class="wrap"><div class="fig" id="map"></div><p class="cap">Places light up as your clues reach them. Positions approximate.</p></div></section>
+
+<main class="room band">
+<aside class="col people"><h2>People</h2><div class="plist" id="plist"></div></aside>
+<section class="col"><div class="sheet" id="sheet"></div></section>
+<aside class="col">
+<div class="tabs"><button class="tab on" id="tabC">Clues (<span id="nC">0</span>)</button><button class="tab" id="tabD">Documents (<span id="nD">0</span>)</button><button class="tab" id="tabB">Suspects</button></div>
+<div id="cases"></div>
+<div class="foot"><button class="ghost" id="copy">Copy case file</button><button class="ghost" id="reset">Start over</button></div>
+<p class="msg" id="msg2" style="color:var(--amberInk)"></p>
+<div id="tkey"></div>
+</aside>
+</main>
+<p class="note band">Simulation dialogue is invented for class. It is built on the Diablo Highway kit’s case profiles and published accounts of the 1938 Frome murders, but it is not a record of what any real person said. The case is officially unsolved; there is no right answer here, only the case you can build. Your work saves in this browser only.</p>
+
+<script>
+{
+const SUS=[["ebell","Dr. Wolfgang Ebell"],["trotsky","Romano Trotsky"],["garcia","Manuel Garcia"],["flores","Pancho Flores"],["milam","Jim Milam"],["gillespie","Allie Gillespie"],["adelona","Adelona"]];
+const PH={1:"Phase 1 · The abandoned Packard",2:"Phase 2 · Route 80",3:"Phase 3 · El Paso and Juárez",4:"Phase 4 · Second interviews"};
+const CODES={ROUTE80:2,CORTEZ:3,BALMORHEA:4,TEACHER:4};
+const C={
+c1:["Firsthand","The Packard was found the afternoon of March 31, about 11 miles west of Balmorhea on Highway 80. Unlocked, keys in the ignition.","car"],
+c2:["Firsthand","A diamond watch and a wedding ring were still in the car. Whoever stopped the women did not take obvious valuables.","car"],
+c3:["Firsthand","The suitcases had been opened and gone through, but clothes and the coin purse were left. It looked like someone was hunting for something particular.","car"],
+c4:["Firsthand (at a distance)","From the road, a surveyor saw a rider far to the south, galloping, with a red cloth at his waist.","car"],
+c5:["Physical","Tracks show a second car pulled in close behind the Packard, then turned and went back west, toward El Paso.","car"],
+c6:["Records","The Packard is registered to Weston Frome of Berkeley, California, an executive of the Atlas Powder Company.","car"],
+c7:["Physical","A repair tag from an El Paso Packard garage was under the seat, marked “Ready, paid, March 30.”","elpaso"],
+c8:["Physical","A folded letter was found inside the car (kit evidence B). Read it in the kit lab before drawing conclusions.","car"],
+c9:["Firsthand","The Packard sat in the garage from March 26 to 30 waiting for parts. The women stayed at the Hotel Cortez.","elpaso"],
+c10:["Firsthand","A man in a dark 1935 Ford sedan came to the garage twice asking when the Frome car would be ready. He said he was the ladies’ doctor.","elpaso"],
+c11:["Hearsay","Nancy told the mechanic they would take Highway 80 east through Van Horn and Pecos, and that “a charming fellow from Juárez” wanted to see them off.","vanhorn"],
+c12:["Firsthand","The women drove off about 10:30 a.m. on Wednesday, March 30, asking for directions to Dallas.","elpaso"],
+c13:["Firsthand","Wednesday afternoon on Route 80, Milam saw the Packard with a dark sedan right on its tail, both moving fast, like a chase. He couldn’t see who was driving.","road"],
+c14:["Firsthand","Milam found the bodies at twilight while out with a volunteer search party, days after the car was found.","body"],
+c15:["Own statement","Milam can’t read. His wife saw the story in the paper and pushed him to come forward.","road"],
+c16:["Physical","At the body site: a cartridge and a bullet, two red sashes, a kerchief, cigarette butts, a horseshoe print and a tire impression (kit Scene 2).","body"],
+c17:["Firsthand","Wednesday afternoon, two riders in red sashes galloped past a ranch gate heading south. The rancher’s wife knew them: Manuel Garcia and Pancho Flores, cattle rustlers.","ranch"],
+c18:["Rumor","“Folks say those Red Sash boys would rob their own mother.” The rancher’s wife never saw them rob anyone.","ranch"],
+c19:["Own statement","Garcia says they were moving stolen cattle and ran when they saw dust from cars, thinking it was the sheriff. He says it was around noon.","ranch"],
+c20:["Own statement","Garcia says he lost his red sash weeks ago and that plenty of men wear them.","ranch"],
+c21:["Own statement","Flores says they rode past “about sundown.” That doesn’t match Garcia (noon) or the rancher’s wife (afternoon).","ranch"],
+c22:["Own statement","Flores says they passed a dark sedan parked off the road with two men beside it, one in a city suit.","road"],
+c23:["Own statement","Milam says his delivery tickets put him in Pecos by 4 p.m. Wednesday. Nobody has checked them yet.","pecos"],
+c24:["Firsthand","Dr. Ebell, the hotel’s on-call doctor, treated Nancy for a fever on March 25 and stayed a long while asking Mrs. Frome about her husband’s work.","elpaso"],
+c25:["Firsthand","A red-haired woman with a German accent telephoned the hotel twice asking for Mrs. Frome. She would not leave a name.","elpaso"],
+c26:["Firsthand","Mrs. Frome asked the desk clerk where to find a fortune teller and was sent to Allie Gillespie.","elpaso"],
+c27:["Firsthand","On March 29, Dr. Ebell asked at the desk what time the Frome ladies were checking out.","elpaso"],
+c28:["Firsthand","Romano Trotsky spent an evening with the women at Club Azul in Juárez, asking about Mr. Frome’s money and their route east.","juarez"],
+c29:["Firsthand","Trotsky was broke and owed money everywhere. In early April he paid his whole bar tab in cash.","juarez"],
+c30:["Hearsay","The bartender heard that Trotsky had done “off-the-books” work for Dr. Ebell and that the two had argued.","juarez"],
+c31:["Own statement","Weston Frome says Atlas Powder makes explosives and that his work touches military contracts.","berkeley"],
+c32:["Own statement","Weston Frome admits an affair with a showgirl named Adelona. She demanded money to stay quiet; he stopped paying two months before the trip, and she said he would be sorry.","berkeley"],
+c33:["Own statement","Weston and Hazel Frome had been living apart.","berkeley"],
+c34:["Own statement","Allie Gillespie says Hazel visited her on Monday, March 28. She drew the Death card and saw “enemies” and “a journey with no return.”","elpaso"],
+c35:["Own statement","Gillespie described Hazel’s tan suit and brown hat, the clothes Hazel wore the morning she left on March 30, two days after the reading.","elpaso"],
+c36:["Own statement","Gillespie says a man waited outside in a dark car while Hazel was inside.","elpaso"],
+c37:["Own statement","Dr. Ebell says he saw patients in El Paso all day March 30 and offers his appointment book. One afternoon page is blank.","elpaso"],
+c38:["Own statement","Dr. Ebell owns a dark 1935 Ford sedan and says half of El Paso drives one.","elpaso"],
+c39:["Own statement","Trotsky says he only flirted, and that on March 30 he was with “a lady friend” in Juárez. He won’t name her.","juarez"],
+c40:["Own statement","Trotsky says Dr. Ebell once asked him about “Americans who make powder for the army.”","juarez"],
+c41:["Own statement","Adelona says she was singing at a club in Los Angeles that week. She admits sending Mr. Frome a telegram warning him to pay.","berkeley"],
+c42:["Own statement","Adelona says she has “friends” in Texas but won’t name them, and calls Trotsky “a man who sells anything.”","juarez"],
+c43:["Own statement","Pressed, Gillespie says Hazel mentioned saving her new tan suit for the drive. Then she says the cards showed her.","elpaso"],
+c44:["Own statement","Pressed about the garage visits, Ebell says he worried his patient was too weak to travel. Asked about the parked sedan, he ends the interview.","road"],
+c45:["Own statement","Pressed on the times, Garcia says, “Maybe later. We had no watches.”","ranch"],
+c46:["Records (unverified)","Milam’s company dispatcher reads a ticket: a delivery signed in Pecos at 4:10 p.m. Wednesday. The chase he saw would have been before that.","pecos"],
+c47:["Own statement","Pressed about the cash, Trotsky says he won it at cards. He can’t name the game or the players.","juarez"],
+c48:["Own statement","Asked about the calls to the Hotel Cortez, Adelona says, “Not me. Perhaps I asked a friend to call.”","elpaso"],
+c49:["Own statement","Pressed, Flores describes the man in the city suit: wire glasses, a hat, a black bag. Then he says it was too far to be sure.","road"],
+d1:["Records","The garage’s own repair order has a penciled note, initialed W.D.: “Dr. came by 3/28 + 3/29, asked ready date.” It backs up what Danner told you.","elpaso"],
+d2:["Records","Hotel switchboard slips show both long-distance calls for Mrs. Frome (March 27 and 28) came from San Antonio, Texas, not Los Angeles.","elpaso"],
+d3:["Records","A desk note says an R. Trotsky came to the Hotel Cortez on March 28 asking for Miss Frome and was told she was out.","elpaso"],
+d4:["Document","The telegram to Weston Frome, sent from Los Angeles on March 24 and signed “A.,” shows the sender knew Hazel and Nancy were traveling east and boasts of “friends everywhere.”","berkeley"],
+d5:["Document","Ebell’s appointment book lists patients until late morning on March 30, nothing from 1:00 to 5:00, and a 5:30 entry written in different ink from the rest of the page.","elpaso"],
+d6:["Document","The April 6 newspaper story says police refused to describe the women’s clothing, so the outfit Gillespie described had not been published.","elpaso"],
+d7:["Records","Milam’s delivery ticket time (4:10 p.m.) and signature were written by the station owner, H. Cole; Milam signs with an X. Cole could confirm or deny it.","pecos"],
+d8:["Records","Club Azul’s tab book shows Trotsky’s March 27 charge was for drinks with “two American ladies,” and his whole $41.50 tab was paid in cash on April 2.","juarez"],
+d9:["Physical","Deputy Cates measured the tire marks behind the Packard and at the body site at about the same width. That is a tape measure, not a lab comparison.","body"],
+d10:["Physical","Cates’s notes record tracks of two horses near the body site, heading south.","body"]
+};
+const D=[
+{id:"D1",t:"Repair order",s:"El Paso Packard Motor Co.",need:["c7"],k:"",b:`<div class="hd">EL PASO PACKARD MOTOR CO.<br>Repair Order No. 4127</div>Owner: Mrs. H. Frome, Hotel Cortez, Rm. 714<br>Car: Packard sedan, silver, Calif. plates<br>Complaint: engine, will not hold speed<br>Parts ordered from Dallas<br>In: Sat. 3/26 &nbsp; Ready: Wed. 3/30 A.M.<br><b>PAID IN FULL</b><span class="pencil">Dr. came by 3/28 + 3/29, asked ready date. W.D.</span>`,l:[["Read the pencil note at the bottom",["d1"]]]},
+{id:"D2",t:"Hotel register and switchboard slips",s:"Hotel Cortez, El Paso",need:["c9"],k:"",b:`<div class="hd">HOTEL CORTEZ · GUEST REGISTER</div><table><tr><td>3/26</td><td>Mrs. H. Frome &amp; Miss N. Frome, Berkeley, Cal.</td><td>Rm. 714</td></tr><tr><td>3/30</td><td>Checked out 10:05 a.m.</td><td></td></tr></table><br><div class="hd">SWITCHBOARD</div><table><tr><td>3/27 9:15 p.m.</td><td>L.D. call for Mrs. Frome, Rm. 714. No answer. Origin: SAN ANTONIO</td></tr><tr><td>3/28 8:40 p.m.</td><td>L.D. call for Mrs. Frome. Party hung up. Origin: SAN ANTONIO</td></tr></table><span class="pencil">3/28 R. Trotsky asked for Miss Frome. Told out. L.B.</span>`,l:[["Check where the long-distance calls came from",["d2"]],["Read the desk clerk’s note",["d3"]]]},
+{id:"D3",t:"Western Union telegram",s:"To Weston Frome, Berkeley",need:["c32","c41"],k:"telegram",b:`<div class="hd">WESTERN UNION</div>1938 MAR 24 PM 4 12<br>LOS ANGELES CALIF<br>WESTON FROME, BERKELEY CALIF<br><br>PAYMENT LATE STOP HEARD YOUR LADIES TRAVEL EAST STOP FRIENDS EVERYWHERE STOP DONT MAKE ME REMIND YOU AGAIN<br><br>= A.`,l:[["What does the sender know?",["d4"]]]},
+{id:"D4",t:"Appointment book, March 30",s:"Office of Dr. W. Ebell",need:["c37"],k:"",b:`<div class="hd">WEDNESDAY, MARCH 30, 1938</div><table><tr><td>9:00</td><td>Mrs. Ortiz, ear</td></tr><tr><td>10:30</td><td>Mr. Lujan, dressing changed</td></tr><tr><td>11:45</td><td>Hotel Cortez, house call</td></tr><tr><td>1:00</td><td></td></tr><tr><td>2:00</td><td></td></tr><tr><td>3:00</td><td></td></tr><tr><td>4:00</td><td></td></tr><tr><td>5:30</td><td><span class="ink2">Mr. K., Hotel Hussmann</span></td></tr></table>`,l:[["Compare the hours and the ink",["d5"]]]},
+{id:"D5",t:"Newspaper clipping, April 6, 1938",s:"El Paso Evening Sentinel (simulated)",need:["c34"],k:"news",b:`<div class="hd">EL PASO EVENING SENTINEL · APRIL 6, 1938</div><h4>Berkeley mother and daughter found slain in desert</h4><p style="margin:0 0 8px">Searchers found the bodies of Mrs. Hazel Frome and her daughter Nancy off the highway east of El Paso. Sheriff’s officers said robbery did not appear to be the motive, since a diamond watch was left in the women’s abandoned car.</p><p style="margin:0">Officers declined to describe the clothing the women wore, saying the details may help identify the killer. A reward has been offered for information.</p>`,l:[["What did police keep out of the paper?",["d6"]]]},
+{id:"D6",t:"Delivery ticket",s:"Trans-Pecos Oil Co. (Jim Milam)",need:["c23"],k:"",b:`<div class="hd">TRANS-PECOS OIL CO.<br>Delivery Ticket No. 882</div>Customer: Cole’s Service Station, Pecos<br>Date: 3/30/38 &nbsp; Gallons: 600<br>Received: <span class="ink2">4:10 P.M. &nbsp; H. Cole</span><br>Driver: &nbsp;X &nbsp;(his mark)`,l:[["Who wrote the time and signature?",["d7"]]]},
+{id:"D7",t:"Bar tab book",s:"Club Azul, Juárez",need:["c29"],k:"",b:`<div class="hd">CLUB AZUL · CUENTAS</div><b>R. Trotsky</b><table><tr><td>3/3</td><td>$6.50</td></tr><tr><td>3/12</td><td>$11.00</td></tr><tr><td>3/27</td><td>$14.00 (2 señoras americanas)</td></tr><tr><td></td><td><b>$41.50 total</b></td></tr></table><span class="pencil">PAGADO 2 abril, efectivo</span>`,l:[["Read the March 27 entry and the payment",["d8"]]]},
+{id:"D8",t:"Deputy’s field notes",s:"Reeves County S.O., E. Cates",need:["c16"],k:"",b:`<div class="hd">REEVES CO. SHERIFF’S OFFICE · FIELD NOTES · E. CATES</div>Car site, 3/31: tire marks pulled in behind Packard, turn back W. Tread approx. 5½ in. wide.<br><br>Body site: tire impression near road shoulder, approx. 5½ in.<br><br>Horse tracks: 2 animals, heading S.<br><br>Cast all impressions. To lab.`,l:[["Compare the two tire marks",["d9"]],["Read the horse-tracks note",["d10"]]]}
+];
+const P=[
+{id:"hollis",n:"Cpl. Ray Hollis",r:"Army survey crew; found the Packard",ph:1,lead:[],col:"#4f6d4a",intro:"A young surveyor, sunburned and eager to help. He was the first to reach the car.",q:[
+["What did you find when you reached the car?","Big silver Packard, sitting crooked on the shoulder about eleven miles west of Balmorhea. Doors unlocked. Keys right there in the ignition.",["c1"]],
+["Was anything of value left inside?","That’s the strange part. A lady’s diamond watch on the floorboard and a wedding ring in the glove box. Nobody took them.",["c2"]],
+["What about the luggage?","Suitcases open in the back, everything pawed through. But they left the clothes, and a little coin purse with money in it. Like they wanted one thing in particular.",["c3"]],
+["Did you see anyone nearby?","Just one fellow on horseback, way off south. Riding hard. He had a red cloth tied at his waist. Too far to see his face.",["c4"]],
+["Were there any marks on the ground?","Tire marks from another car, pulled in tight behind the Packard. Then they swing around and head back west, toward El Paso. And shoe prints by the doors.",["c5"]]]},
+{id:"cates",n:"Deputy Earl Cates",r:"Reeves County Sheriff’s Office",ph:1,lead:[],col:"#14213D",intro:"Tired, careful, and annoyed at reporters. He processed both scenes.",q:[
+["Who owns the car?","Registered to a Weston Frome, Berkeley, California. Big man with the Atlas Powder Company. Explosives.",["c6"]],
+["Did you find anything that shows where the car had been?","Repair tag from a Packard garage in El Paso, stuck under the seat. Says ready, paid, March 30.",["c7"]],
+["Was there anything else inside the car?","A letter, folded up. It’s gone to the lab with the rest. You read it there, not from me.",["c8"]],
+["What did you find where the bodies were?","A cartridge and a bullet. Two red sashes. A kerchief. Some cigarette butts. A horseshoe print and tire tracks. All of it is bagged for the lab.",["c16"],2],
+["Who do you think did it?","Son, I don’t think. I collect. You bring me facts with names on them and we’ll talk.",[] ,2]]},
+{id:"danner",n:"Walt Danner",r:"Service manager, El Paso Packard garage",ph:1,lead:["c7"],col:"#7a5a2b",intro:"Grease on his cuffs and a good memory for cars and the people who ask about them.",q:[
+["How long was the Frome car in your shop?","Came in March 26 with a bad engine. Parts had to come from Dallas. Ready the morning of the 30th. The ladies stayed at the Hotel Cortez.",["c9"]],
+["Did anyone else ask about the car?","A fellow in a dark ’35 Ford came by twice, asking when it’d be done. Said he was the ladies’ doctor. Foreign accent. Polite.",["c10"]],
+["Did the women say where they were going?","The daughter did. Highway 80 east, through Van Horn and Pecos. She laughed and said some charming fellow from Juárez wanted to see them off.",["c11"]],
+["When did they leave?","About half past ten Wednesday morning, March 30. Asked me the best road to Dallas.",["c12"]]]},
+{id:"milam",n:"Jim Milam",r:"Oil truck driver; found the bodies",ph:2,lead:[],col:"#5b3f6e",intro:"A quiet man with ten children. He keeps his hat in his hands and his eyes on the floor.",q:[
+["What did you see on Route 80?","Wednesday afternoon. That silver Packard come past, and a dark car right on its bumper. Going too fast. Like one was chasing the other.",["c13"]],
+["Could you see the drivers?","No sir. Dust and glare. Dark car, that’s all I can tell you.",[]],
+["How did you come to find the bodies?","I was out with the search folks. Getting dark. I near walked right into them.",["c14"]],
+["Why didn’t you come forward sooner?","I can’t read, sir. My wife read it in the paper and told me I had to go to the law.",["c15"]],
+["Where were you the rest of that Wednesday?","Driving my route. Pecos by four o’clock. My delivery tickets will say.",["c23"]],
+["Your dispatcher checked your tickets. What do they show?","Then you know I was in Pecos.",["c46"],4,"c23"]]},
+{id:"pruitt",n:"Ada Pruitt",r:"Rancher’s wife near the highway",ph:2,lead:["c4"],col:"#8a3b2e",intro:"Sharp-eyed and sure of herself. She has lived on this stretch of road for thirty years.",q:[
+["Did you see anyone unusual that Wednesday?","Two riders, afternoon, galloping south past my gate like the devil was after them. Red sashes. Manuel Garcia and Pancho Flores. Everyone knows them.",["c17"]],
+["What do you know about those two?","They steal cattle. Folks say they’d rob their own mother. Now, I never saw them rob a soul. That’s just what folks say.",["c18"]],
+["Did you see any cars?","Dust out on the highway, sure. Cars go by all day. I didn’t mark them.",[]]]},
+{id:"garcia",n:"Manuel Garcia",r:"Red Sash gang (kit suspect)",ph:2,lead:["c17"],col:"#a5442a",intro:"Wary and proud. He agrees to talk because running would look worse.",q:[
+["Where were you Wednesday afternoon?","Moving cattle. Not ours, I admit it. We saw dust from cars and thought it was the sheriff, so we ran.",["c19"]],
+["What time was that?","Around noon. The sun was high.",[]],
+["A red sash was found at the scene. Is it yours?","I lost my sash weeks ago. Half the men on the border wear one. You think a sash is a confession?",["c20"]],
+["Flores and the rancher’s wife give different times. Which is it?","Maybe later. We had no watches. We were busy not getting caught.",["c45"],4,"c21"]]},
+{id:"flores",n:"Pancho Flores",r:"Red Sash gang (kit suspect)",ph:2,lead:["c17"],col:"#b5682a",intro:"Younger, nervous, talks more than he should.",q:[
+["When did you ride past the highway?","About sundown. We wanted the dark to cover the cattle.",["c21"]],
+["Did you see the silver car?","No. But there was a dark car parked off the road. Two men standing by it. One wore a city suit, not ranch clothes.",["c22"]],
+["Did you hurt those women?","No! We steal cows, not people. Why would we leave a diamond watch?",[] ],
+["Describe the man in the city suit.","Wire glasses. A hat. He held a black bag. But it was far. I can’t swear.",["c49"],4,"c22"]]},
+{id:"clerk",n:"Lucille Barnes",r:"Night desk clerk, Hotel Cortez",ph:3,lead:["c9"],col:"#2e5e7e",intro:"She notices everything and enjoys being asked.",q:[
+["Did the Fromes have visitors?","The hotel doctor, Dr. Ebell, came up March 25 for the daughter’s fever. He stayed a long time talking with the mother about her husband’s work.",["c24"]],
+["Did anyone call for them?","A woman telephoned twice for Mrs. Frome. Red hair, I’d guess from how she talked about herself, and a German accent. Wouldn’t leave a name.",["c25"]],
+["Did Mrs. Frome ask you for anything?","She asked where to find a fortune teller. I sent her to Allie Gillespie.",["c26"]],
+["Did anyone ask when they were leaving?","Dr. Ebell did, on the 29th. Wanted to know what time the ladies were checking out.",["c27"]]]},
+{id:"bartender",n:"Ignacio Vela",r:"Bartender, Club Azul, Juárez",ph:3,lead:["c11"],col:"#3d6b5c",intro:"He pours, listens, and remembers who pays.",q:[
+["Did the American women come here?","One night, yes. Romano Trotsky sat with them for hours. Very charming. He asked about the husband’s money and which road they would take.",["c28"]],
+["What do you know about Trotsky’s money?","He owed everyone, me included. Then in April he pays his whole tab. Cash.",["c29"]],
+["Does Trotsky know Dr. Ebell?","People say Trotsky did some work for the doctor, off the books. And they fought about something. I only hear things.",["c30"]]]},
+{id:"weston",n:"Weston “Pop” Frome",r:"Husband and father (by long-distance call)",ph:3,lead:["c6"],col:"#444c5e",intro:"Grief-stricken, guarded, and used to being in charge.",q:[
+["What is your work at Atlas Powder?","We make explosives. Some of my work touches contracts with the military. I can’t say more than that.",["c31"]],
+["Is there anyone who would want to hurt your family?","There was a woman. Adelona. A showgirl. I ended it, and she wanted money to keep quiet. I paid, then I stopped, two months ago. She said I would be sorry.",["c32"]],
+["How were things at home?","Hazel and I had been living apart. That is a private matter.",["c33"]]]},
+{id:"gillespie",n:"Allie Gillespie",r:"Fortune teller, El Paso (kit person of interest)",ph:3,lead:["c26"],col:"#6b3a6b",intro:"Calm, theatrical, and pleased to be important.",q:[
+["When did Mrs. Frome visit you?","Monday, March 28. I laid the cards. The Death card. Enemies. A journey with no return.",["c34"]],
+["What was she wearing?","A tan suit and a brown hat. Very smart.",["c35"]],
+["Did she come alone?","She came in alone. But a man waited outside in a dark car the whole time.",["c36"]],
+["She wore that outfit on March 30, two days after your reading. How did you know?","She told me she was saving her new tan suit for the drive. Or the cards showed me. Does it matter which?",["c43"],4,"c35"]]},
+{id:"ebell",n:"Dr. Wolfgang Ebell",r:"Hotel doctor, El Paso (kit suspect)",ph:3,lead:["c10","c24","c27"],col:"#1d3557",intro:"Precise, courteous, and very careful with his words.",q:[
+["Did you treat Nancy Frome?","Yes, a fever, March 25. A routine call for the hotel.",[]],
+["Where were you on March 30?","Seeing patients in El Paso, all day. Here is my appointment book.",["c37"]],
+["What car do you drive?","A dark Ford, 1935. Half of El Paso drives one.",["c38"]],
+["The mechanic says you asked about their car twice. Why?","My patient was weak. I worried she was not fit to travel. That is all.",["c44"],4,"c10"],
+["A witness saw a man in a city suit by a parked sedan near the scene.","I think we are finished, gentlemen.",[],4,"c22"]]},
+{id:"trotsky",n:"Romano Trotsky",r:"Con man, Juárez (kit suspect)",ph:3,lead:["c11","c28"],col:"#7d2f45",intro:"All smiles and compliments, watching for the door.",q:[
+["Why did you spend the evening with the Fromes?","Beautiful ladies, a good band. I flirted. Is that a crime in Texas?",[]],
+["Where were you on March 30?","With a lady friend in Juárez. I am a gentleman; I will not say her name.",["c39"]],
+["What is your connection to Dr. Ebell?","Once, he asked me about Americans who make powder for the army. Strange questions for a doctor.",["c40"]],
+["Where did the cash for your bar tab come from?","Cards. A lucky night. The game? The players? Who remembers such things?",["c47"],4,"c29"]]},
+{id:"adelona",n:"Adelona",r:"Showgirl (kit person of interest)",ph:3,lead:["c32","c25"],col:"#a33c3c",intro:"Red hair, a hard laugh, and no patience for questions.",q:[
+["Where were you in late March?","Singing in Los Angeles, every night. Ask the club. I did send Weston a telegram. A reminder that he owed me.",["c41"]],
+["Do you have friends in Texas?","I have friends everywhere. I don’t give their names to police. Romano Trotsky? A man who sells anything.",["c42"]],
+["Did you telephone the Hotel Cortez asking for Mrs. Frome?","Not me. Perhaps I asked a friend to call.",["c48"],4,"c25"]]}
+];
+const PLACES=[["elpaso","El Paso",.04,.42,"El Paso"],["juarez","Juárez",.08,.76,"Juárez"],["vanhorn","Van Horn",.4,.42,"Van Horn"],["body","Body site (kit Scene 2)",.55,.76,"Bodies"],["road","Chase sighting",.62,.16,"Chase"],["car","Packard found",.78,.42,"Car"],["ranch","Pruitt ranch",.72,.76,"Ranch"],["pecos","Pecos",.96,.42,"Pecos"]];
+const KEY="frome-sim-v1";
+let S={team:"",phase:1,clues:{},asked:{},notes:{},sel:"hollis",tab:"C",doc:null,looked:{},opened:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const has=c=>!!S.clues[c];
+const open=p=>p.ph<=S.phase&&(!p.lead.length||p.lead.some(has));
+const qid=(p,i)=>p.id+"-"+i;
+const qOpen=q=>(q[3]||1)<=S.phase&&(!q[4]||has(q[4]));
+const nm=id=>id&&id.startsWith("doc:")?"document: "+(D.find(d=>"doc:"+d.id===id)||{}).t:(P.find(p=>p.id===id)||{}).n||"";
+const byClue={};P.forEach(p=>p.q.forEach(q=>q[2].forEach(c=>byClue[c]=p.id)));D.forEach(d=>d.l.forEach(x=>x[1].forEach(c=>byClue[c]="doc:"+d.id)));
+const dOpen=d=>d.need.some(has);
+const addClues=cs=>cs.forEach(c=>{if(!S.clues[c])S.clues[c]={why:"",how:"",pins:[]}});
+
+function renderPhases(){$("phases").innerHTML=[1,2,3,4].map(n=>`<span class="ph ${n<=S.phase?"on":""}">${PH[n]}</span>`).join("")}
+
+function renderPeople(){
+ let h="";[1,2,3].forEach(ph=>{h+=`<p class="grp">${PH[ph].split(" · ")[1]}</p>`;P.filter(p=>p.ph===ph).forEach(p=>{const o=open(p);const fresh=o&&p.q.some((q,i)=>qOpen(q)&&!S.asked[qid(p,i)]);
+ h+=`<button class="who ${S.sel===p.id?"sel":""}" data-p="${p.id}" ${o?"":"disabled"}><svg class="dot" width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="${o?p.col:"#9aa3b2"}"/><circle cx="19" cy="15" r="6.5" fill="#F6F4EE"/><path d="M7 33c2-7 7-10 12-10s10 3 12 10" fill="#F6F4EE"/></svg><span><b>${p.n}${fresh&&o?`<em class="nw">new</em>`:""}</b><small>${o?p.r:(p.ph>S.phase?"Opens in Phase "+p.ph:"Locked: find a lead")}</small></span></button>`})});
+ $("plist").innerHTML=h;
+ document.querySelectorAll(".who[data-p]").forEach(b=>b.onclick=()=>{S.sel=b.dataset.p;S.doc=null;save();renderPeople();renderSheet();renderCases()});
+}
+
+function renderDoc(d){
+ $("sheet").innerHTML=`<div class="idrow"><svg width="64" height="64" viewBox="0 0 38 38" aria-hidden="true"><rect x="7" y="4" width="24" height="30" rx="2" fill="var(--amber)"/><path d="M12 12h14M12 17h14M12 22h10" stroke="#14213D" stroke-width="2"/></svg><div><h3>${d.t}</h3><p>${d.s} · Evidence document</p></div></div>
+ <p class="intro">Examine the document yourself before you decide what it means. Look for who wrote each part, when, and what is missing.</p>
+ <div class="doc ${d.k}">${d.b}</div>
+ <div class="look">${d.l.map((x,i)=>{const k=d.id+"-"+i;return S.looked[k]?x[1].map(c=>`<p class="found"><b>${x[0]}.</b> ${C[c][1]} <span class="got">Clue ${c} added</span></p>`).join(""):`<button class="q new" data-l="${i}">Look closer: ${x[0]}</button>`}).join("")}</div>`;
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const i=+b.dataset.l;S.looked[d.id+"-"+i]=Date.now();addClues(d.l[i][1]);save();renderAll()});
+}
+
+function renderSheet(){
+ if(S.doc){const d=D.find(x=>x.id===S.doc);if(d&&dOpen(d)){renderDoc(d);return}S.doc=null}
+ const p=P.find(x=>x.id===S.sel);
+ if(!p||!open(p)){$("sheet").innerHTML=`<p class="empty">Choose someone to interview from the list.</p>`;return}
+ const qs=p.q.map((q,i)=>[q,i]).filter(([q])=>qOpen(q));
+ const asked=qs.filter(([q,i])=>S.asked[qid(p,i)]);
+ $("sheet").innerHTML=`<div class="idrow"><svg width="64" height="64" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="${p.col}"/><circle cx="19" cy="15" r="6.5" fill="#F6F4EE"/><path d="M7 33c2-7 7-10 12-10s10 3 12 10" fill="#F6F4EE"/></svg><div><h3>${p.n}</h3><p>${p.r}</p></div></div>
+ <p class="intro">${p.intro}</p>
+ <div class="qs">${qs.map(([q,i])=>`<button class="q ${S.asked[qid(p,i)]?"done":""} ${q[4]&&!S.asked[qid(p,i)]?"new":""}" data-i="${i}">${q[4]&&!S.asked[qid(p,i)]?"New lead: ":""}${q[0]}</button>`).join("")}</div>
+ <div class="tr">${asked.length?asked.map(([q,i])=>`<p class="qq">Q. ${q[0]}</p><p>A. ${q[1]}</p>${q[2].map(c=>`<span class="got">Clue ${c.slice(1)} added</span>`).join(" ")}`).join(""):`<p class="empty">Transcript is empty. Pick a question to begin. Think about what you need to know before you ask.</p>`}</div>`;
+ document.querySelectorAll(".q").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,q=p.q[i];S.asked[qid(p,i)]=Date.now();q[2].forEach(c=>{if(!S.clues[c])S.clues[c]={why:"",how:"",pins:[]}});save();renderAll()});
+}
+
+function renderCases(){
+ $("nC").textContent=Object.keys(S.clues).length;$("nD").textContent=D.filter(dOpen).length;
+ ["C","D","B"].forEach(t=>$("tab"+t).classList.toggle("on",S.tab===t));
+ const ord=id=>(id[0]==="d"?100:0)+ +id.slice(1);
+ const ids=Object.keys(S.clues).sort((a,b)=>ord(a)-ord(b));
+ if(S.tab==="D"){
+  $("cases").innerHTML=`<p class="empty" style="font-size:14px;margin:0 0 8px">Records, letters and notes you can examine. Each one opens when you find the lead to it.</p><div class="doclist">${D.map(d=>{const o=dOpen(d),fresh=o&&d.l.some((x,i)=>!S.looked[d.id+"-"+i]);return `<button class="dbtn ${S.doc===d.id?"sel":""}" data-d="${d.id}" ${o?"":"disabled"}>${o?d.t:"Locked document"}${fresh?`<em class="nw">new</em>`:""}<small>${o?d.s:"Find the lead that points to it"}</small></button>`}).join("")}</div>`;
+  document.querySelectorAll(".dbtn[data-d]").forEach(b=>b.onclick=()=>{S.doc=b.dataset.d;save();renderSheet();renderCases();renderPeople();if(innerWidth<760)$("sheet").scrollIntoView({behavior:"smooth"})});
+ }else if(S.tab==="C"){
+  $("cases").innerHTML=ids.length?ids.map(id=>{const c=C[id],u=S.clues[id];return `<div class="clue"><div class="meta"><span>Clue ${id[0]==="d"?id:id.slice(1)} · from ${esc(nm(byClue[id]))}</span><span class="tag">${c[0]}</span></div><p>${c[1]}</p>
+  <details ${u.why||u.how?"":""}><summary>Source check (Week 2)</summary><label class="lab" for="w-${id}">Why believe this source?</label><textarea id="w-${id}" data-c="${id}" data-f="why"></textarea><label class="lab" for="h-${id}">How does the source know?</label><textarea id="h-${id}" data-c="${id}" data-f="how"></textarea></details>
+  <div class="pins">${SUS.map(([s,n])=>`<button class="pin ${u.pins.includes(s)?"on":""}" data-c="${id}" data-s="${s}" title="Pin to ${n}">${n.replace("Dr. ","").split(" ").slice(-1)[0]}</button>`).join("")}</div></div>`}).join(""):`<p class="empty">No clues yet. Every answer that matters adds a clue card here. Pin each clue to the suspects it points toward, and check every source.</p>`;
+  document.querySelectorAll("#cases textarea").forEach(t=>{t.value=S.clues[t.dataset.c][t.dataset.f]||"";t.oninput=()=>{S.clues[t.dataset.c][t.dataset.f]=t.value;save()}});
+  document.querySelectorAll(".pin").forEach(b=>b.onclick=()=>{const u=S.clues[b.dataset.c],s=b.dataset.s;u.pins=u.pins.includes(s)?u.pins.filter(x=>x!==s):u.pins.concat(s);save();b.classList.toggle("on")});
+ }else{
+  const cnt=SUS.map(([s])=>ids.filter(id=>S.clues[id].pins.includes(s)).length),mx=Math.max(1,...cnt);
+  $("cases").innerHTML=`<div class="board"><p class="empty" style="font-size:14px;margin:0">Clues pinned to each suspect. A tall bar is not proof: weigh the source behind every clue.</p>${SUS.map(([s,n],k)=>`<div class="row"><b>${n}</b><span style="text-align:right;font-weight:700">${cnt[k]}</span><div class="bar"><i style="width:${cnt[k]/mx*100}%"></i></div></div><label class="lab" for="n-${s}" style="font-size:13px;color:var(--muted)">Motive, opportunity, means, and what doesn’t fit</label><textarea id="n-${s}" data-s="${s}"></textarea>`).join("")}</div>`;
+  document.querySelectorAll(".board textarea").forEach(t=>{t.value=S.notes[t.dataset.s]||"";t.oninput=()=>{S.notes[t.dataset.s]=t.value;save()}});
+ }
+}
+
+let mapDraw=()=>{};
+function renderMap(){
+ const s=$("map");
+ mapDraw=()=>{const W=s.clientWidth,H=s.clientHeight,pad=40,lit=new Set(Object.keys(S.clues).map(c=>C[c][2]));
+  const X=f=>pad+f*(W-2*pad),Y=f=>f*H;const small=W<560;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Highway 80 from El Paso to Pecos with places lit by clues found"><line x1="${pad}" y1="${Y(.42)}" x2="${W-pad}" y2="${Y(.42)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="${pad}" y1="${Y(.42)}" x2="${W-pad}" y2="${Y(.42)}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="10 8"/>${small?"":`<text x="${W*.3}" y="${Y(.42)-10}" text-anchor="middle" fill="var(--muted)">Highway 80 · about 200 miles</text>`}`;
+  PLACES.forEach(([id,label,fx,fy,short],k)=>{const on=lit.has(id),x=X(fx),y=Y(fy),onRoad=fy===.42;
+   if(!onRoad)g+=`<line x1="${x}" y1="${Y(.42)}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="2"/>`;
+   g+=`<circle cx="${x}" cy="${y}" r="${on?9:6}" fill="${on?"var(--amber)":"var(--paper)"}" stroke="var(--ink)" stroke-width="2"><title>${label}</title></circle>`;
+   g+=`<text x="${x}" y="${fy>.6?y+22:fy<.3?y-14:(id==='car'?y-14:y+26)}" text-anchor="${fx<.1?"start":fx>.9?"end":"middle"}" fill="${on?"var(--ink)":"var(--muted)"}" font-weight="${on?700:400}">${small?short:label}</text>`});
+  g+=`</svg>`;
+  s.innerHTML=g};
+ mapDraw();
+}
+const ro=new ResizeObserver(()=>mapDraw());ro.observe($("map"));
+
+function renderKey(){$("tkey").innerHTML=""}
+
+function renderAll(){renderPhases();renderPeople();renderSheet();renderCases();renderMap();renderKey();$("team").value=S.team}
+$("team").oninput=e=>{S.team=e.target.value;save()};
+$("unlock").onclick=()=>{const v=$("code").value.trim().toUpperCase().replace(/\s/g,"");const n=CODES[v];
+ if(!n){$("msg").textContent="That code doesn’t open a phase. Check with your instructor.";return}
+ if(v==="TEACHER")S.teacher=true;
+ S.phase=Math.max(S.phase,n);save();$("code").value="";$("msg").textContent=v==="TEACHER"?"All phases open.":PH[n]+" is open. New people and questions are waiting.";renderAll()};
+$("code").onkeydown=e=>{if(e.key==="Enter")$("unlock").click()};
+$("tabC").onclick=()=>{S.tab="C";save();renderCases()};
+$("tabB").onclick=()=>{S.tab="B";save();renderCases()};
+$("tabD").onclick=()=>{S.tab="D";save();renderCases()};
+$("copy").onclick=async()=>{const ord=id=>(id[0]==="d"?100:0)+ +id.slice(1);const ids=Object.keys(S.clues).sort((a,b)=>ord(a)-ord(b));
+ let t=`FROME CASE FILE · Team: ${S.team||"(no name)"} · Phase ${S.phase}\n\nCLUES\n`;
+ ids.forEach(id=>{const u=S.clues[id];t+=`\nClue ${id[0]==="d"?id:id.slice(1)} (${C[id][0]}, from ${nm(byClue[id])}): ${C[id][1]}\n  Pinned to: ${u.pins.map(s=>SUS.find(x=>x[0]===s)[1]).join(", ")||"none"}\n  Why believe: ${u.why||"-"}\n  How they know: ${u.how||"-"}\n`});
+ t+=`\nSUSPECT BOARD\n`;SUS.forEach(([s,n])=>{t+=`\n${n} (${ids.filter(id=>S.clues[id].pins.includes(s)).length} clues): ${S.notes[s]||"-"}\n`});
+ try{await navigator.clipboard.writeText(t);$("msg2").textContent="Case file copied. Paste it into your Google Classroom assignment."}catch(e){$("msg2").textContent="Copy didn’t work in this browser. Select the text in your case file and copy it by hand."}};
+$("reset").onclick=()=>{const b=$("reset");if(b.dataset.arm){S={team:S.team,phase:S.phase,teacher:S.teacher,clues:{},asked:{},notes:{},sel:"hollis",tab:"C",doc:null,looked:{},opened:{}};save();renderAll();b.textContent="Start over";delete b.dataset.arm;$("msg2").textContent="Cleared. Phase access kept."}else{b.dataset.arm=1;b.textContent="Tap again to erase all notes";setTimeout(()=>{b.textContent="Start over";delete b.dataset.arm},4000)}};
+renderAll();
+}
+</script>
+</body>
+</html>
