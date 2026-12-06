@@ -1,9 +1,8 @@
-# Diablo-Highway-Frome-Murders
 # Frome Case Interviews
 
 An interactive interview simulation for the Diablo Highway kit (the 1938 Frome murders), built for an early-college Criminal Investigations course in Vermont.
 
-Teams interview witnesses and suspects, follow leads, examine documents, check every source (why believe them, how do they know) and pin clues to the seven kit suspects. Interviews open in four phases with codes from the instructor. The case stays unsolved: students argue their own conclusion.
+Teams type their own questions (who, what, when, where, why, how) to witnesses and suspects, follow leads, examine documents, check every source (why believe them, how do they know) and pin clues to the seven kit suspects. Interviews open in four phases with codes from the instructor. The case stays unsolved: students argue their own conclusion.
 
 **Play it:** open the GitHub Pages link for this repository (Settings > Pages).
 
